@@ -10,10 +10,6 @@ srcDir        = "src"
 # Dependencies
 
 requires "nim >= 2.0.0"
-requires "valido#head"
-requires "multipart#head"
+requires "valido >= 0.1.4"
+requires "multipart >= 0.1.4"
 requires "filetype"
-
-task dev, "dev":
-  echo "\n✨ Compiling..." & "\n"
-  exec "nim c --gc:arc --path:. --out:bin/bag src/bag.nim"
