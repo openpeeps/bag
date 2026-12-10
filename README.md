@@ -23,6 +23,44 @@
 ## Examples
 
 ```nim
+import bag
+
+proc validateToken(path, input: string): bool =
+  # your CSRF / token logic here
+  result = input.len > 0
+
+let data = @[
+  ("email", "test@example.com"),
+  ("password", "abc"),
+  ("message", "Hello world")
+]
+
+let inputBag = newInputBag(inputTypeUrlEncoded)
+inputBag.addRule(Rule(id: "email", ftype: tEmail,
+  required: true, error: "auth.error.email"))
+inputBag.addRule(Rule(id: "password", ftype: tPasswordStrength,
+  required: true, error: "weak.password"))
+inputBag.addRule(Rule(id: "message", ftype: tTextarea,
+  required: true, error: "msg.empty",
+  min: MinMax(length: 10, error: "msg.too.short"),
+  max: MinMax(length: 500, error: "msg.too.long")))
+inputBag.addRule(Rule(id: "remember", ftype: tCheckbox,
+  required: false))
+inputBag.addRule(Rule(id: "csrf", ftype: tNone,
+  required: true, error: "csrf.invalid",
+  callbackHandler: proc(input: string): bool =
+    validateToken("/auth/login", input)))
+
+inputBag.validate(data)
+
+if inputBag.isInvalid:
+  for (field, err) in inputBag.getErrors:
+    echo field, ": ", err
+```
+
+### With `withBag` DSL
+
+```nim
 let data = @[
   ("email", "test@example.com"),
   ("password", "abc"),
@@ -41,7 +79,7 @@ withBag data:
 do:
   if inputBag.isInvalid:
     for (field, err) in inputBag.getErrors:
-      echo field, ": ", i18n(err)
+      echo field, ": ", err
 ```
 
 See the [full test suite](https://github.com/openpeeps/bag/blob/main/tests/test1.nim) for all 30+ supported field types.
