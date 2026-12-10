@@ -58,6 +58,23 @@ type
     tUUID
     tCSRF
     tDomain
+    # string validators backed by `valido/str`
+    tSlug
+    tUsername
+    tToken
+    tJWT
+    tSemVer
+    tMAC
+    tHostname
+    tNumeric
+    tBinary
+    tOctal
+    tScientific
+    tSHA1
+    tSHA256
+    tSHA512
+    tAscii
+    tRegexMatch
 
   MinMax* = ref object
     length*: int
@@ -83,6 +100,12 @@ type
     of tDate, tMonth, tTime, tWeek:
       formatDate*: string
       minDate*, maxDate*: tuple[isset: bool, error: string, date: DateTime]
+    of tNumber, tRange:
+      minVal*, maxVal*: tuple[isset: bool, error: string, value: int]
+        ## Numeric value bounds. `min` / `max` still check string length.
+    of tRegexMatch:
+      regexPattern*: string
+        ## Pattern the input must fully match (see `isRegexMatch`).
     of tNone:
       callbackHandler*: proc(input: string): bool
     else: discard 
@@ -151,7 +174,7 @@ proc validate*(bag: InputBag, data: openarray[(string, string)]) =
           if not valido.isStrongPassword v: Fail
           else: minMaxCheck()
         elif rule.required: Fail
-      of tCheckbox, tRadio:
+      of tCheckbox, tRadio, tBool:
         if not valido.isEmpty v:
           if v notin ["0", "1", "off", "on", "false", "true", "unchecked", "checked"]: Fail
         elif rule.required: Fail
@@ -168,9 +191,14 @@ proc validate*(bag: InputBag, data: openarray[(string, string)]) =
           except TimeParseError, TimeFormatParseError:
             Fail
         elif rule.required: Fail
-      of tText, tTextarea, tPassword, tHidden, tSearch, tTel:
+      of tText, tTextarea, tPassword, tHidden, tSearch:
         if not valido.isEmpty v:
           minMaxCheck()
+        elif rule.required: Fail
+      of tTel:
+        if not valido.isEmpty v:
+          if not valido.isPhoneE164(v): Fail
+          else: minMaxCheck()
         elif rule.required: Fail
       of tSelect:
         if not valido.isEmpty v:
@@ -188,6 +216,82 @@ proc validate*(bag: InputBag, data: openarray[(string, string)]) =
       of tDomain:
         if not valido.isEmpty v:
           if not valido.isDomain(v): Fail
+          else: minMaxCheck()
+        elif rule.required: Fail
+      of tSlug:
+        if not valido.isEmpty v:
+          if not valido.isSlug(v): Fail
+          else: minMaxCheck()
+        elif rule.required: Fail
+      of tUsername:
+        if not valido.isEmpty v:
+          if not valido.isUsername(v): Fail
+          else: minMaxCheck()
+        elif rule.required: Fail
+      of tJWT:
+        if not valido.isEmpty v:
+          if not valido.isJWT(v): Fail
+          else: minMaxCheck()
+        elif rule.required: Fail
+      of tSemVer:
+        if not valido.isEmpty v:
+          if not valido.isSemVer(v): Fail
+          else: minMaxCheck()
+        elif rule.required: Fail
+      of tMAC:
+        if not valido.isEmpty v:
+          if not valido.isMAC(v): Fail
+          else: minMaxCheck()
+        elif rule.required: Fail
+      of tHostname:
+        if not valido.isEmpty v:
+          if not valido.isHostname(v): Fail
+          else: minMaxCheck()
+        elif rule.required: Fail
+      of tNumeric:
+        if not valido.isEmpty v:
+          if not valido.isNumeric(v): Fail
+          else: minMaxCheck()
+        elif rule.required: Fail
+      of tBinary:
+        if not valido.isEmpty v:
+          if not valido.isBinary(v): Fail
+          else: minMaxCheck()
+        elif rule.required: Fail
+      of tOctal:
+        if not valido.isEmpty v:
+          if not valido.isOctal(v): Fail
+          else: minMaxCheck()
+        elif rule.required: Fail
+      of tScientific:
+        if not valido.isEmpty v:
+          if not valido.isScientific(v): Fail
+          else: minMaxCheck()
+        elif rule.required: Fail
+      of tSHA1:
+        if not valido.isEmpty v:
+          if not valido.isSHA1(v): Fail
+          else: minMaxCheck()
+        elif rule.required: Fail
+      of tSHA256:
+        if not valido.isEmpty v:
+          if not valido.isSHA256(v): Fail
+          else: minMaxCheck()
+        elif rule.required: Fail
+      of tSHA512:
+        if not valido.isEmpty v:
+          if not valido.isSHA512(v): Fail
+          else: minMaxCheck()
+        elif rule.required: Fail
+      of tAscii:
+        if not valido.isEmpty v:
+          if not valido.isAscii(v): Fail
+          else: minMaxCheck()
+        elif rule.required: Fail
+      of tRegexMatch:
+        if not valido.isEmpty v:
+          if rule.regexPattern.len == 0 or
+              not valido.isRegexMatch(rule.regexPattern, v): Fail
           else: minMaxCheck()
         elif rule.required: Fail
       of tBase32:
@@ -254,10 +358,6 @@ proc validate*(bag: InputBag, data: openarray[(string, string)]) =
           if not valido.isLowercase(v): Fail
           else: minMaxCheck()
         elif rule.required: Fail
-      of tBool:
-        if not valido.isEmpty v:
-          if not valido.isBoolean(v): Fail
-        elif rule.required: Fail
       of tFloat:
         if not valido.isEmpty v:
           if not valido.isFloat(v): Fail
@@ -276,15 +376,20 @@ proc validate*(bag: InputBag, data: openarray[(string, string)]) =
       of tNumber, tRange:
         if not valido.isEmpty v:
           if not valido.isInt(v): Fail
-          else: minMaxCheck()
+          else:
+            try:
+              let n = parseInt(v)
+              if rule.minVal.isset and n < rule.minVal.value:
+                Fail rule.minVal.error, rule.error
+              elif rule.maxVal.isset and n > rule.maxVal.value:
+                Fail rule.maxVal.error, rule.error
+              else: minMaxCheck()
+            except ValueError: Fail
         elif rule.required: Fail
       of tURL:
         if not valido.isEmpty v:
-          if "://" notin v: Fail
-          else:
-            let parts = v.split("://")
-            if parts[0].len == 0 or parts[^1].len == 0: Fail
-            else: minMaxCheck()
+          if not valido.isUri(v): Fail
+          else: minMaxCheck()
         elif rule.required: Fail
       of tDatalist:
         if not valido.isEmpty v:
@@ -333,9 +438,11 @@ proc validate*(bag: InputBag, data: openarray[(string, string)]) =
             minMaxCheck()
           except: Fail
         elif rule.required: Fail
-      of tCSRF:
+      of tToken, tCSRF:
         if not valido.isEmpty v:
-          minMaxCheck()
+          let minLen = if rule.min != nil: rule.min.length else: 16
+          if not valido.isToken(v, minLen): Fail
+          else: minMaxCheck()
         elif rule.required: Fail
       bag.rules.del(k)
   for k, rule in pairs bag.rules:
@@ -469,6 +576,20 @@ proc validateMultipartStreamed*(bag: InputBag, contentType: string,
 #
 # Compile time API
 #
+proc addLengthFilter(c, newRule: NimNode) {.compileTime.} =
+  ## Shared `min: N or "err"` / `max: N or "err"` filter builder.
+  let expr = if c[1].kind == nnkStmtList: c[1][0] else: c[1]
+  expectKind(expr, nnkInfix)
+  newRule.add(
+    newColonExpr(c[0],
+      nnkObjConstr.newTree(
+        ident "MinMax",
+        newColonExpr(ident "length", expr[1]),
+        newColonExpr(ident "error", expr[2])
+      )
+    )
+  )
+
 template handleFilters(node: NimNode) =
   case tField:
   of tDate, tMonth, tTime, tWeek:
@@ -529,20 +650,34 @@ template handleFilters(node: NimNode) =
         )
       else:
         add newRule, newColonExpr(c[0], filterVal)
-  else:
+  of tNumber, tRange:
     for c in node:
-      if eqIdent(c[0], "min") or eqIdent(c[0], "max"):
+      if eqIdent(c[0], "minVal") or eqIdent(c[0], "maxVal"):
         let expr = if c[1].kind == nnkStmtList: c[1][0] else: c[1]
         expectKind(expr, nnkInfix)
         newRule.add(
           newColonExpr(c[0],
-            nnkObjConstr.newTree(
-              ident "MinMax",
-              newColonExpr(ident "length", expr[1]),
-              newColonExpr(ident "error", expr[2])
-            )
+            nnkTupleConstr.newTree(newLit(true), expr[2], expr[1])
           )
         )
+      elif eqIdent(c[0], "min") or eqIdent(c[0], "max"):
+        addLengthFilter(c, newRule)
+      else: error("Unrecognized filter for $1: use minVal, maxVal, min or max" % $tField)
+  of tRegexMatch:
+    for c in node:
+      if eqIdent(c[0], "pattern"):
+        let expr = if c[1].kind == nnkStmtList: c[1][0] else: c[1]
+        expectKind(expr, nnkStrLit)
+        if not isRegex(expr.strVal):
+          error("Invalid regex pattern for tRegexMatch: " & expr.strVal)
+        newRule.add(newColonExpr(ident"regexPattern", expr))
+      elif eqIdent(c[0], "min") or eqIdent(c[0], "max"):
+        addLengthFilter(c, newRule)
+      else: error("Unrecognized filter for tRegexMatch: use pattern, min or max")
+  else:
+    for c in node:
+      if eqIdent(c[0], "min") or eqIdent(c[0], "max"):
+        addLengthFilter(c, newRule)
 
 proc parseRule(rule: NimNode, isRequired = true): NimNode {.compileTime.} =
   var

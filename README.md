@@ -82,7 +82,28 @@ do:
       echo field, ": ", err
 ```
 
-See the [full test suite](https://github.com/openpeeps/bag/blob/main/tests/test1.nim) for all 30+ supported field types.
+### Value ranges and patterns
+
+```nim
+withBag data:
+  age: tNumber"bad.age":
+    minVal: 18 or "too.young"
+    maxVal: 99 or "too.old"
+  zip: tRegexMatch"bad.zip":
+    pattern: "^[0-9]{5}$"   # checked at compile time
+do:
+  if inputBag.isInvalid:
+    for (field, err) in inputBag.getErrors:
+      echo field, ": ", err
+```
+
+### Field types
+
+HTML inputs: `tText`, `tTextarea`, `tPassword`, `tHidden`, `tSearch`, `tTel` (E.164 phone check), `tURL` (per-scheme check), `tEmail`, `tCheckbox`, `tRadio`, `tBool`, `tNumber`, `tRange`, `tSelect`, `tDate`, `tMonth`, `tTime`, `tWeek`, `tColor`, `tFile`, `tDatalist`.
+
+String shapes: `tSlug`, `tUsername`, `tAscii`, `tNumeric`, `tBinary`, `tOctal`, `tScientific`, `tToken`, `tCSRF`, `tJWT`, `tSemVer`, `tMAC`, `tHostname`, `tSHA1`, `tSHA256`, `tSHA512`, `tRegexMatch`, plus `tAlpha`, `tAlphanumeric`, `tUppercase`, `tLowercase`, `tHex`, `tUUID`, `tBool`, `tFloat`, `tCard`, `tEAN`, `tIP`, `tJSON`, `tMD5`, `tPort`, `tDomain`, `tBase32`, `tBase58`, `tBase64`.
+
+See the [full test suites](https://github.com/openpeeps/bag/blob/main/tests/test_validators.nim) for every supported field type.
 
 ### ❤ Contributions & Support
 - 🐛 Found a bug? [Create a new Issue](https://github.com/openpeeps/bag/issues)
