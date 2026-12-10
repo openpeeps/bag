@@ -45,28 +45,44 @@ nim	tRegex	bag.html#tRegex	TField.tRegex		13
 nim	tUUID	bag.html#tUUID	TField.tUUID		13
 nim	tCSRF	bag.html#tCSRF	TField.tCSRF		13
 nim	tDomain	bag.html#tDomain	TField.tDomain		13
+nim	tSlug	bag.html#tSlug	TField.tSlug		13
+nim	tUsername	bag.html#tUsername	TField.tUsername		13
+nim	tToken	bag.html#tToken	TField.tToken		13
+nim	tJWT	bag.html#tJWT	TField.tJWT		13
+nim	tSemVer	bag.html#tSemVer	TField.tSemVer		13
+nim	tMAC	bag.html#tMAC	TField.tMAC		13
+nim	tHostname	bag.html#tHostname	TField.tHostname		13
+nim	tNumeric	bag.html#tNumeric	TField.tNumeric		13
+nim	tBinary	bag.html#tBinary	TField.tBinary		13
+nim	tOctal	bag.html#tOctal	TField.tOctal		13
+nim	tScientific	bag.html#tScientific	TField.tScientific		13
+nim	tSHA1	bag.html#tSHA1	TField.tSHA1		13
+nim	tSHA256	bag.html#tSHA256	TField.tSHA256		13
+nim	tSHA512	bag.html#tSHA512	TField.tSHA512		13
+nim	tAscii	bag.html#tAscii	TField.tAscii		13
+nim	tRegexMatch	bag.html#tRegexMatch	TField.tRegexMatch		13
 nim	TField	bag.html#TField	enum TField		13
-nim	MinMax	bag.html#MinMax	type MinMax		62
-nim	Rule	bag.html#Rule	object Rule		66
-nim	Rules	bag.html#Rules	type Rules		92
-nim	inputTypeUrlEncoded	bag.html#inputTypeUrlEncoded	InputBagType.inputTypeUrlEncoded		94
-nim	inputTypeMultipart	bag.html#inputTypeMultipart	InputBagType.inputTypeMultipart		94
-nim	InputBagType	bag.html#InputBagType	enum InputBagType		94
-nim	InputBag	bag.html#InputBag	type InputBag		98
-nim	newInputBag	bag.html#newInputBag,InputBagType	proc newInputBag(bagType: InputBagType): InputBag		106
-nim	isValid	bag.html#isValid,InputBag	proc isValid(bag: InputBag): bool		109
-nim	isInvalid	bag.html#isInvalid,InputBag	proc isInvalid(bag: InputBag): bool		112
-nim	getErrors	bag.html#getErrors,InputBag	proc getErrors(bag: InputBag): seq[(string, string)]		115
-nim	addRule	bag.html#addRule,InputBag,Rule	proc addRule(bag: InputBag; rule: Rule)		118
-nim	validate	bag.html#validate,InputBag,openArray[]	proc validate(bag: InputBag; data: openArray[(string, string)])		135
-nim	validate	bag.html#validate,InputBag,JsonNode	proc validate(bag: InputBag; jsonData: JsonNode)		346
-nim	validateMultipart	bag.html#validateMultipart,InputBag,sinkstring,sinkstring	proc validateMultipart(bag: InputBag; contentType, multipartBody: sink string)		357
-nim	validateMultipart	bag.html#validateMultipart,InputBag,string,sinkseq[byte]	proc validateMultipart(bag: InputBag; contentType: string;\n                  multipartBody: sink seq[byte])		406
-nim	validateMultipart	bag.html#validateMultipart,InputBag,string,ptr.UncheckedArray[byte],int	proc validateMultipart(bag: InputBag; contentType: string;\n                  data: ptr UncheckedArray[byte]; dataLen: int)		414
-nim	validateMultipartStreamed	bag.html#validateMultipartStreamed,InputBag,string,proc(MultipartStreamer)	proc validateMultipartStreamed(bag: InputBag; contentType: string; feeder: proc (\n    ms: var MultipartStreamer): bool {.closure.})		422
-nim	withBag	bag.html#withBag.m,typed,untyped,untyped	macro withBag(data: typed; rules: untyped; bodyFail: untyped = nil)		640
-nim	withValidator	bag.html#withValidator.t,typed,untyped,untyped	template withValidator(x: typed; r: untyped; b: untyped = nil)		661
-nim	multipartBag	bag.html#multipartBag.m,typed,typed,untyped,untyped,untyped	macro multipartBag(data, contentType: typed; rules: untyped;\n             bodySuccess, bodyFail: untyped = nil)		666
-nim	multipartStreamedBag	bag.html#multipartStreamedBag.m,typed,typed,untyped,untyped	macro multipartStreamedBag(feeder, contentType: typed; rules: untyped;\n                     bodyFail: untyped = nil)		702
-nimgrp	validatemultipart	bag.html#validateMultipart-procs-all	proc		357
-nimgrp	validate	bag.html#validate-procs-all	proc		135
+nim	MinMax	bag.html#MinMax	type MinMax		79
+nim	Rule	bag.html#Rule	object Rule		83
+nim	Rules	bag.html#Rules	type Rules		115
+nim	inputTypeUrlEncoded	bag.html#inputTypeUrlEncoded	InputBagType.inputTypeUrlEncoded		117
+nim	inputTypeMultipart	bag.html#inputTypeMultipart	InputBagType.inputTypeMultipart		117
+nim	InputBagType	bag.html#InputBagType	enum InputBagType		117
+nim	InputBag	bag.html#InputBag	type InputBag		121
+nim	newInputBag	bag.html#newInputBag,InputBagType	proc newInputBag(bagType: InputBagType): InputBag		129
+nim	isValid	bag.html#isValid,InputBag	proc isValid(bag: InputBag): bool		132
+nim	isInvalid	bag.html#isInvalid,InputBag	proc isInvalid(bag: InputBag): bool		135
+nim	getErrors	bag.html#getErrors,InputBag	proc getErrors(bag: InputBag): seq[(string, string)]		138
+nim	addRule	bag.html#addRule,InputBag,Rule	proc addRule(bag: InputBag; rule: Rule)		141
+nim	validate	bag.html#validate,InputBag,openArray[]	proc validate(bag: InputBag; data: openArray[(string, string)])		158
+nim	validate	bag.html#validate,InputBag,JsonNode	proc validate(bag: InputBag; jsonData: JsonNode)		453
+nim	validateMultipart	bag.html#validateMultipart,InputBag,sinkstring,sinkstring	proc validateMultipart(bag: InputBag; contentType, multipartBody: sink string)		464
+nim	validateMultipart	bag.html#validateMultipart,InputBag,string,sinkseq[byte]	proc validateMultipart(bag: InputBag; contentType: string;\n                  multipartBody: sink seq[byte])		513
+nim	validateMultipart	bag.html#validateMultipart,InputBag,string,ptr.UncheckedArray[byte],int	proc validateMultipart(bag: InputBag; contentType: string;\n                  data: ptr UncheckedArray[byte]; dataLen: int)		521
+nim	validateMultipartStreamed	bag.html#validateMultipartStreamed,InputBag,string,proc(MultipartStreamer)	proc validateMultipartStreamed(bag: InputBag; contentType: string; feeder: proc (\n    ms: var MultipartStreamer): bool {.closure.})		529
+nim	withBag	bag.html#withBag.m,typed,untyped,untyped	macro withBag(data: typed; rules: untyped; bodyFail: untyped = nil)		775
+nim	withValidator	bag.html#withValidator.t,typed,untyped,untyped	template withValidator(x: typed; r: untyped; b: untyped = nil)		796
+nim	multipartBag	bag.html#multipartBag.m,typed,typed,untyped,untyped,untyped	macro multipartBag(data, contentType: typed; rules: untyped;\n             bodySuccess, bodyFail: untyped = nil)		801
+nim	multipartStreamedBag	bag.html#multipartStreamedBag.m,typed,typed,untyped,untyped	macro multipartStreamedBag(feeder, contentType: typed; rules: untyped;\n                     bodyFail: untyped = nil)		837
+nimgrp	validatemultipart	bag.html#validateMultipart-procs-all	proc		464
+nimgrp	validate	bag.html#validate-procs-all	proc		158

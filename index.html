@@ -86,6 +86,10 @@
   of tDate, tMonth, tTime, tWeek:
     formatDate*: string
     minDate*, maxDate*: tuple[isset: bool, error: string, date: DateTime]
+  of tNumber, tRange:
+    minVal*, maxVal*: tuple[isset: bool, error: string, value: int] ## Numeric value bounds. `min` / `max` still check string length.
+  of tRegexMatch:
+    regexPattern*: string    ## Pattern the input must fully match (see `isRegexMatch`).
   of tNone:
     callbackHandler*: proc (input: string): bool
   else:
@@ -99,7 +103,9 @@
   tTime, tUrl, tWeek, tBase32, tBase58, tBase64, tCard, tCountry, tCountryState,
   tCountryCapital, tCurrency, tEAN, tIP, tJSON, tMD5, tPort, tPasswordStrength,
   tAlpha, tAlphanumeric, tUppercase, tLowercase, tBool, tFloat, tHex, tRegex,
-  tUUID, tCSRF, tDomain">TField</a></li>
+  tUUID, tCSRF, tDomain, tSlug, tUsername, tToken, tJWT, tSemVer, tMAC,
+  tHostname, tNumeric, tBinary, tOctal, tScientific, tSHA1, tSHA256, tSHA512,
+  tAscii, tRegexMatch">TField</a></li>
 
     </ul>
   </details>
@@ -245,6 +251,10 @@
   <span class="Keyword">of</span> <span class="Identifier">tDate</span><span class="Other">,</span> <span class="Identifier">tMonth</span><span class="Other">,</span> <span class="Identifier">tTime</span><span class="Other">,</span> <span class="Identifier">tWeek</span><span class="Other">:</span>
     <span class="Identifier">formatDate</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
     <span class="Identifier">minDate</span><span class="Operator">*</span><span class="Other">,</span> <span class="Identifier">maxDate</span><span class="Operator">*</span><span class="Other">:</span> <span class="Keyword">tuple</span><span class="Other">[</span><span class="Identifier">isset</span><span class="Other">:</span> <span class="Identifier">bool</span><span class="Other">,</span> <span class="Identifier">error</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">,</span> <span class="Identifier">date</span><span class="Other">:</span> <span class="Identifier">DateTime</span><span class="Other">]</span>
+  <span class="Keyword">of</span> <span class="Identifier">tNumber</span><span class="Other">,</span> <span class="Identifier">tRange</span><span class="Other">:</span>
+    <span class="Identifier">minVal</span><span class="Operator">*</span><span class="Other">,</span> <span class="Identifier">maxVal</span><span class="Operator">*</span><span class="Other">:</span> <span class="Keyword">tuple</span><span class="Other">[</span><span class="Identifier">isset</span><span class="Other">:</span> <span class="Identifier">bool</span><span class="Other">,</span> <span class="Identifier">error</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">,</span> <span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">]</span> <span class="Comment">## Numeric value bounds. `min` / `max` still check string length.</span>
+  <span class="Keyword">of</span> <span class="Identifier">tRegexMatch</span><span class="Other">:</span>
+    <span class="Identifier">regexPattern</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>    <span class="Comment">## Pattern the input must fully match (see `isRegexMatch`).</span>
   <span class="Keyword">of</span> <span class="Identifier">tNone</span><span class="Other">:</span>
     <span class="Identifier">callbackHandler</span><span class="Operator">*</span><span class="Other">:</span> <span class="Keyword">proc</span> <span class="Other">(</span><span class="Identifier">input</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span>
   <span class="Keyword">else</span><span class="Other">:</span>
@@ -272,7 +282,9 @@
   <span class="Identifier">tTime</span><span class="Other">,</span> <span class="Identifier">tUrl</span><span class="Other">,</span> <span class="Identifier">tWeek</span><span class="Other">,</span> <span class="Identifier">tBase32</span><span class="Other">,</span> <span class="Identifier">tBase58</span><span class="Other">,</span> <span class="Identifier">tBase64</span><span class="Other">,</span> <span class="Identifier">tCard</span><span class="Other">,</span> <span class="Identifier">tCountry</span><span class="Other">,</span> <span class="Identifier">tCountryState</span><span class="Other">,</span>
   <span class="Identifier">tCountryCapital</span><span class="Other">,</span> <span class="Identifier">tCurrency</span><span class="Other">,</span> <span class="Identifier">tEAN</span><span class="Other">,</span> <span class="Identifier">tIP</span><span class="Other">,</span> <span class="Identifier">tJSON</span><span class="Other">,</span> <span class="Identifier">tMD5</span><span class="Other">,</span> <span class="Identifier">tPort</span><span class="Other">,</span> <span class="Identifier">tPasswordStrength</span><span class="Other">,</span>
   <span class="Identifier">tAlpha</span><span class="Other">,</span> <span class="Identifier">tAlphanumeric</span><span class="Other">,</span> <span class="Identifier">tUppercase</span><span class="Other">,</span> <span class="Identifier">tLowercase</span><span class="Other">,</span> <span class="Identifier">tBool</span><span class="Other">,</span> <span class="Identifier">tFloat</span><span class="Other">,</span> <span class="Identifier">tHex</span><span class="Other">,</span> <span class="Identifier">tRegex</span><span class="Other">,</span>
-  <span class="Identifier">tUUID</span><span class="Other">,</span> <span class="Identifier">tCSRF</span><span class="Other">,</span> <span class="Identifier">tDomain</span></pre></dt>
+  <span class="Identifier">tUUID</span><span class="Other">,</span> <span class="Identifier">tCSRF</span><span class="Other">,</span> <span class="Identifier">tDomain</span><span class="Other">,</span> <span class="Identifier">tSlug</span><span class="Other">,</span> <span class="Identifier">tUsername</span><span class="Other">,</span> <span class="Identifier">tToken</span><span class="Other">,</span> <span class="Identifier">tJWT</span><span class="Other">,</span> <span class="Identifier">tSemVer</span><span class="Other">,</span> <span class="Identifier">tMAC</span><span class="Other">,</span>
+  <span class="Identifier">tHostname</span><span class="Other">,</span> <span class="Identifier">tNumeric</span><span class="Other">,</span> <span class="Identifier">tBinary</span><span class="Other">,</span> <span class="Identifier">tOctal</span><span class="Other">,</span> <span class="Identifier">tScientific</span><span class="Other">,</span> <span class="Identifier">tSHA1</span><span class="Other">,</span> <span class="Identifier">tSHA256</span><span class="Other">,</span> <span class="Identifier">tSHA512</span><span class="Other">,</span>
+  <span class="Identifier">tAscii</span><span class="Other">,</span> <span class="Identifier">tRegexMatch</span></pre></dt>
   <dd>
     
     
@@ -500,7 +512,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-10 19:45:04 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-10 20:22:06 UTC</small>
       </div>
     </div>
   </div>
